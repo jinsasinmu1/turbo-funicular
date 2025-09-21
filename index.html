@@ -1,0 +1,1227 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BitTradePro | Platform Trading Futures Profesional</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Roboto+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+    <style>
+        :root {
+            --primary-bg: #0a0e17;
+            --secondary-bg: #131a29;
+            --card-bg: #1a2235;
+            --accent-color: #3a86ff;
+            --positive-color: #00d395;
+            --negative-color: #ff5470;
+            --text-primary: #ffffff;
+            --text-secondary: #8b9bb4;
+            --border-color: #2a3245;
+            --header-height: 70px;
+            --sidebar-width: 240px;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+        
+        body {
+            background-color: var(--primary-bg);
+            color: var(--text-primary);
+            line-height: 1.6;
+            overflow-x: hidden;
+            display: flex;
+            min-height: 100vh;
+        }
+        
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .modal-content {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            width: 100%;
+            max-width: 400px;
+            padding: 25px;
+            position: relative;
+        }
+        
+        .close-modal {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: transparent;
+            border: none;
+            color: var(--text-secondary);
+            font-size: 20px;
+            cursor: pointer;
+        }
+        
+        .modal-header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        
+        .modal-header h2 {
+            font-size: 24px;
+            margin-bottom: 5px;
+        }
+        
+        .modal-header p {
+            color: var(--text-secondary);
+            font-size: 14px;
+        }
+        
+        .auth-tabs {
+            display: flex;
+            margin-bottom: 20px;
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        .auth-tab {
+            flex: 1;
+            text-align: center;
+            padding: 12px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s;
+            border-bottom: 2px solid transparent;
+        }
+        
+        .auth-tab.active {
+            border-bottom: 2px solid var(--accent-color);
+            color: var(--accent-color);
+        }
+        
+        .auth-form {
+            display: none;
+        }
+        
+        .auth-form.active {
+            display: block;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+        
+        .form-control {
+            width: 100%;
+            padding: 12px 15px;
+            background-color: var(--secondary-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            color: var(--text-primary);
+            font-size: 14px;
+        }
+        
+        .form-control:focus {
+            outline: none;
+            border-color: var(--accent-color);
+        }
+        
+        .btn {
+            padding: 12px 20px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            border: none;
+            width: 100%;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, var(--accent-color), #6c5ce7);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            opacity: 0.9;
+            transform: translateY(-2px);
+        }
+        
+        .btn-google {
+            background-color: #fff;
+            color: #757575;
+            border: 1px solid var(--border-color);
+        }
+        
+        .btn-google:hover {
+            background-color: #f5f5f5;
+        }
+        
+        .divider {
+            text-align: center;
+            position: relative;
+            margin: 20px 0;
+            color: var(--text-secondary);
+            font-size: 14px;
+        }
+        
+        .divider::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background-color: var(--border-color);
+            z-index: 1;
+        }
+        
+        .divider span {
+            background-color: var(--card-bg);
+            padding: 0 10px;
+            position: relative;
+            z-index: 2;
+        }
+        
+        .form-footer {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+        
+        .form-footer a {
+            color: var(--accent-color);
+            text-decoration: none;
+        }
+        
+        /* Sidebar Styles */
+        .sidebar {
+            width: var(--sidebar-width);
+            background-color: var(--secondary-bg);
+            border-right: 1px solid var(--border-color);
+            padding: 20px 0;
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            height: 100vh;
+            z-index: 100;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 0 20px 20px;
+            border-bottom: 1px solid var(--border-color);
+            margin-bottom: 20px;
+        }
+        
+        .logo-icon {
+            width: 36px;
+            height: 36px;
+            background: linear-gradient(135deg, var(--accent-color), #6c5ce7);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .logo h1 {
+            font-size: 20px;
+            font-weight: 700;
+            background: linear-gradient(to right, #ffffff, var(--accent-color));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .nav-links {
+            list-style: none;
+            padding: 0 15px;
+            flex-grow: 1;
+        }
+        
+        .nav-links li {
+            margin-bottom: 5px;
+        }
+        
+        .nav-links a {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 15px;
+            color: var(--text-secondary);
+            text-decoration: none;
+            border-radius: 8px;
+            transition: all 0.3s;
+            font-size: 14px;
+            font-weight: 500;
+        }
+        
+        .nav-links a:hover, .nav-links a.active {
+            background-color: var(--card-bg);
+            color: var(--text-primary);
+        }
+        
+        .nav-links a.active {
+            border-left: 3px solid var(--accent-color);
+        }
+        
+        .nav-links i {
+            width: 20px;
+            text-align: center;
+        }
+        
+        .balance-card {
+            background: linear-gradient(135deg, var(--card-bg), #222b43);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 20px;
+            margin: 20px 15px;
+        }
+        
+        .balance-card h3 {
+            font-size: 14px;
+            color: var(--text-secondary);
+            margin-bottom: 10px;
+            font-weight: 500;
+        }
+        
+        .balance-amount {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 15px;
+            font-family: 'Roboto Mono', monospace;
+        }
+        
+        .balance-actions {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+        
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            margin-left: var(--sidebar-width);
+            width: calc(100% - var(--sidebar-width));
+            min-height: 100vh;
+        }
+        
+        /* Header */
+        header {
+            background-color: var(--secondary-bg);
+            border-bottom: 1px solid var(--border-color);
+            padding: 0;
+            height: var(--header-height);
+            display: flex;
+            align-items: center;
+        }
+        
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+            padding: 0 30px;
+        }
+        
+        .search-bar {
+            display: flex;
+            align-items: center;
+            background-color: var(--card-bg);
+            border-radius: 8px;
+            padding: 8px 15px;
+            width: 300px;
+        }
+        
+        .search-bar i {
+            color: var(--text-secondary);
+            margin-right: 10px;
+        }
+        
+        .search-bar input {
+            background: transparent;
+            border: none;
+            color: var(--text-primary);
+            width: 100%;
+            outline: none;
+            font-size: 14px;
+        }
+        
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .btn-outline {
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            background: transparent;
+            padding: 8px 15px;
+            border-radius: 8px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .btn-outline:hover {
+            background-color: rgba(255, 255, 255, 0.05);
+        }
+        
+        .user-menu {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            padding: 5px 10px;
+            border-radius: 8px;
+            transition: all 0.3s;
+        }
+        
+        .user-menu:hover {
+            background-color: var(--card-bg);
+        }
+        
+        .user-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--accent-color), #6c5ce7);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+        }
+        
+        /* Dashboard Grid */
+        .dashboard {
+            padding: 30px;
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 20px;
+        }
+        
+        .card {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 20px;
+        }
+        
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        .card-title {
+            font-size: 16px;
+            font-weight: 600;
+        }
+        
+        .card-actions {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .card-actions button {
+            background: transparent;
+            border: none;
+            color: var(--text-secondary);
+            cursor: pointer;
+            font-size: 14px;
+        }
+        
+        /* Price Chart */
+        .price-chart-container {
+            grid-column: span 2;
+            height: 300px;
+        }
+        
+        /* Trading Pairs */
+        .trading-pairs {
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        
+        .pair {
+            display: flex;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid var(--border-color);
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .pair:last-child {
+            border-bottom: none;
+        }
+        
+        .pair:hover {
+            background-color: rgba(255, 255, 255, 0.03);
+        }
+        
+        .pair-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #f7931a, #f2a900);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 12px;
+            font-size: 16px;
+        }
+        
+        .pair-info {
+            flex-grow: 1;
+        }
+        
+        .pair-name {
+            font-weight: 500;
+            font-size: 14px;
+        }
+        
+        .pair-fullname {
+            color: var(--text-secondary);
+            font-size: 12px;
+        }
+        
+        .pair-price {
+            text-align: right;
+        }
+        
+        .price-value {
+            font-weight: 600;
+            font-size: 14px;
+            font-family: 'Roboto Mono', monospace;
+        }
+        
+        .price-change {
+            font-size: 12px;
+            font-family: 'Roboto Mono', monospace;
+        }
+        
+        .positive {
+            color: var(--positive-color);
+        }
+        
+        .negative {
+            color: var(--negative-color);
+        }
+        
+        /* Order Book */
+        .order-book {
+            grid-column: span 1;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        
+        .order-book table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        .order-book th {
+            text-align: left;
+            padding: 10px 5px;
+            font-size: 12px;
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+        
+        .order-book td {
+            padding: 8px 5px;
+            font-size: 13px;
+            font-family: 'Roboto Mono', monospace;
+        }
+        
+        .order-bid {
+            background: linear-gradient(90deg, rgba(0, 211, 149, 0.1) 0%, transparent 100%);
+        }
+        
+        .order-ask {
+            background: linear-gradient(90deg, rgba(255, 84, 112, 0.1) 0%, transparent 100%);
+        }
+        
+        /* Trading View */
+        .trading-view {
+            grid-column: span 2;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        
+        /* Trade Form */
+        .trade-form {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        .trade-form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        
+        .trade-form-group label {
+            font-size: 13px;
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+        
+        .trade-form-control {
+            background-color: var(--secondary-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 12px 15px;
+            color: var(--text-primary);
+            font-size: 14px;
+            font-family: 'Roboto Mono', monospace;
+        }
+        
+        .trade-form-control:focus {
+            outline: none;
+            border-color: var(--accent-color);
+        }
+        
+        .input-with-end {
+            position: relative;
+        }
+        
+        .input-end {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-secondary);
+            font-size: 13px;
+        }
+        
+        .leverage-slider {
+            width: 100%;
+            margin: 10px 0;
+        }
+        
+        .trade-buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 10px;
+        }
+        
+        .btn-buy {
+            background: linear-gradient(135deg, var(--positive-color), #00b585);
+        }
+        
+        .btn-sell {
+            background: linear-gradient(135deg, var(--negative-color), #e04c68);
+        }
+        
+        /* Deposit Section */
+        .deposit-section {
+            grid-column: span 3;
+            margin-top: 20px;
+        }
+        
+        .deposit-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        
+        .deposit-info {
+            background: linear-gradient(135deg, var(--card-bg), #222b43);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 20px;
+        }
+        
+        .deposit-info h3 {
+            font-size: 18px;
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+        
+        .info-list {
+            list-style: none;
+        }
+        
+        .info-list li {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 15px;
+            color: var(--text-secondary);
+            font-size: 14px;
+        }
+        
+        .info-list li i {
+            color: var(--accent-color);
+            width: 20px;
+        }
+        
+        .deposit-box {
+            background: linear-gradient(135deg, var(--card-bg), #222b43);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 20px;
+        }
+        
+        .deposit-box h3 {
+            font-size: 18px;
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+        
+        .network-selector {
+            margin-bottom: 15px;
+        }
+        
+        .network-selector label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            font-size: 14px;
+        }
+        
+        .network-selector select {
+            width: 100%;
+            padding: 12px 15px;
+            border-radius: 8px;
+            background-color: var(--secondary-bg);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            font-size: 14px;
+        }
+        
+        .deposit-address {
+            background-color: var(--secondary-bg);
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 1px solid var(--border-color);
+            gap: 10px;
+        }
+        
+        .address-text {
+            font-family: 'Roboto Mono', monospace;
+            font-size: 13px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            flex: 1;
+        }
+        
+        .copy-btn {
+            background-color: var(--accent-color);
+            color: white;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 13px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            transition: all 0.3s;
+        }
+        
+        .copy-btn:hover {
+            background-color: #2a75f5;
+        }
+        
+        .qr-code {
+            text-align: center;
+            margin: 20px 0;
+            padding: 15px;
+            background: white;
+            border-radius: 8px;
+            display: inline-block;
+        }
+        
+        .qr-code img {
+            width: 150px;
+            height: 150px;
+        }
+        
+        .qr-code p {
+            margin-top: 10px;
+            color: #333;
+            font-weight: 500;
+            font-size: 13px;
+        }
+        
+        .deposit-status {
+            margin-top: 15px;
+            padding: 15px;
+            border-radius: 8px;
+            background-color: rgba(58, 134, 255, 0.1);
+            border: 1px solid var(--accent-color);
+        }
+        
+        .status-header {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+        
+        .status-content {
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+        
+        .status-content .amount {
+            color: var(--text-primary);
+            font-weight: 600;
+            font-family: 'Roboto Mono', monospace;
+        }
+        
+        .warning-box {
+            background-color: rgba(255, 84, 112, 0.1);
+            border: 1px solid var(--negative-color);
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 15px;
+        }
+        
+        .warning-box h4 {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--negative-color);
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+        
+        .warning-box p {
+            font-size: 13px;
+            color: var(--text-secondary);
+            line-height: 1.5;
+        }
+
+        /* Order History */
+        .order-history {
+            grid-column: span 3;
+            margin-top: 20px;
+        }
+
+        .order-history table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        .order-history th {
+            text-align: left;
+            padding: 12px 15px;
+            font-size: 13px;
+            color: var(--text-secondary);
+            font-weight: 500;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .order-history td {
+            padding: 12px 15px;
+            font-size: 14px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .order-history tr:last-child td {
+            border-bottom: none;
+        }
+
+        .order-buy {
+            color: var(--positive-color);
+        }
+
+        .order-sell {
+            color: var(--negative-color);
+        }
+
+        .order-status {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .status-filled {
+            background-color: rgba(0, 211, 149, 0.1);
+            color: var(--positive-color);
+        }
+
+        .status-open {
+            background-color: rgba(58, 134, 255, 0.1);
+            color: var(--accent-color);
+        }
+
+        .status-cancelled {
+            background-color: rgba(255, 84, 112, 0.1);
+            color: var(--negative-color);
+        }
+        
+        /* Responsive */
+        @media (max-width: 1200px) {
+            .dashboard {
+                grid-template-columns: 1fr 1fr;
+            }
+            
+            .price-chart-container,
+            .deposit-section,
+            .order-history {
+                grid-column: span 2;
+            }
+            
+            .trading-view {
+                grid-column: span 2;
+            }
+        }
+        
+        @media (max-width: 992px) {
+            .sidebar {
+                width: 70px;
+                align-items: center;
+            }
+            
+            .logo {
+                justify-content: center;
+                padding: 0 0 20px;
+            }
+            
+            .logo h1, .balance-card, .nav-links span {
+                display: none;
+            }
+            
+            .nav-links {
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .nav-links a {
+                padding: 15px;
+            }
+            
+            .main-content {
+                margin-left: 70px;
+                width: calc(100% - 70px);
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .dashboard {
+                grid-template-columns: 1fr;
+                padding: 15px;
+            }
+            
+            .price-chart-container,
+            .trading-view,
+            .deposit-section,
+            .deposit-container,
+            .order-history {
+                grid-column: span 1;
+            }
+            
+            .deposit-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .header-content {
+                padding: 0 15px;
+            }
+            
+            .search-bar {
+                width: 200px;
+            }
+        }
+        
+        @media (max-width: 576px) {
+            .sidebar {
+                display: none;
+            }
+            
+            .main-content {
+                margin-left: 0;
+                width: 100%;
+            }
+            
+            .header-content {
+                flex-wrap: wrap;
+                padding: 10px;
+            }
+            
+            .search-bar {
+                order: 3;
+                width: 100%;
+                margin-top: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Auth Modal -->
+    <div class="modal" id="auth-modal">
+        <div class="modal-content">
+            <button class="close-modal" id="close-auth-modal">&times;</button>
+            <div class="modal-header">
+                <h2>Selamat Datang</h2>
+                <p>Masuk atau daftar untuk mulai trading</p>
+            </div>
+            
+            <div class="auth-tabs">
+                <div class="auth-tab active" data-tab="login">Masuk</div>
+                <div class="auth-tab" data-tab="register">Daftar</div>
+            </div>
+            
+            <div class="auth-form active" id="login-form">
+                <div class="form-group">
+                    <label for="login-email">Email</label>
+                    <input type="email" id="login-email" class="form-control" placeholder="alamat@email.com">
+                </div>
+                
+                <div class="form-group">
+                    <label for="login-password">Kata Sandi</label>
+                    <input type="password" id="login-password" class="form-control" placeholder="Masukkan kata sandi">
+                </div>
+                
+                <div class="form-group">
+                    <button class="btn btn-primary" id="login-btn">Masuk</button>
+                </div>
+                
+                <div class="divider"><span>atau</span></div>
+                
+                <div class="form-group">
+                    <button class="btn btn-google">
+                        <i class="fab fa-google"></i> Lanjutkan dengan Google
+                    </button>
+                </div>
+                
+                <div class="form-footer">
+                    Lupa kata sandi? <a href="#" id="forgot-password">Atur ulang</a>
+                </div>
+            </div>
+            
+            <div class="auth-form" id="register-form">
+                <div class="form-group">
+                    <label for="register-name">Nama Lengkap</label>
+                    <input type="text" id="register-name" class="form-control" placeholder="Nama lengkap">
+                </div>
+                
+                <div class="form-group">
+                    <label for="register-email">Email</label>
+                    <input type="email" id="register-email" class="form-control" placeholder="alamat@email.com">
+                </div>
+                
+                <div class="form-group">
+                    <label for="register-password">Kata Sandi</label>
+                    <input type="password" id="register-password" class="form-control" placeholder="Buat kata sandi">
+                </div>
+                
+                <div class="form-group">
+                    <label for="register-confirm">Konfirmasi Kata Sandi</label>
+                    <input type="password" id="register-confirm" class="form-control" placeholder="Konfirmasi kata sandi">
+                </div>
+                
+                <div class="form-group">
+                    <button class="btn btn-primary" id="register-btn">Daftar</button>
+                </div>
+                
+                <div class="divider"><span>atau</span></div>
+                
+                <div class="form-group">
+                    <button class="btn btn-google">
+                        <i class="fab fa-google"></i> Lanjutkan dengan Google
+                    </button>
+                </div>
+                
+                <div class="form-footer">
+                    Sudah punya akun? <a href="#" id="go-to-login">Masuk</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Order Confirmation Modal -->
+    <div class="modal" id="order-modal">
+        <div class="modal-content">
+            <button class="close-modal" id="close-order-modal">&times;</button>
+            <div class="modal-header">
+                <h2 id="order-modal-title">Order Berhasil</h2>
+                <p id="order-modal-desc">Order Anda telah berhasil diproses</p>
+            </div>
+            
+            <div class="order-details">
+                <div class="form-group">
+                    <label>Jenis Order</label>
+                    <div class="form-control" id="order-type">BUY/LONG</div>
+                </div>
+                
+                <div class="form-group">
+                    <label>Pasangan</label>
+                    <div class="form-control" id="order-pair">BTC/USDT</div>
+                </div>
+                
+                <div class="form-group">
+                    <label>Harga</label>
+                    <div class="form-control" id="order-price">$61,382.45</div>
+                </div>
+                
+                <div class="form-group">
+                    <label>Jumlah</label>
+                    <div class="form-control" id="order-amount">0.1 BTC</div>
+                </div>
+                
+                <div class="form-group">
+                    <label>Total</label>
+                    <div class="form-control" id="order-total">$6,138.25 USDT</div>
+                </div>
+                
+                <div class="form-group">
+                    <label>Leverage</label>
+                    <div class="form-control" id="order-leverage">10x</div>
+                </div>
+                
+                <div class="form-group">
+                    <button class="btn btn-primary" id="confirm-order-btn">Konfirmasi</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="logo">
+            <div class="logo-icon">
+                <i class="fas fa-chart-line"></i>
+            </div>
+            <h1>BitTradePro</h1>
+        </div>
+        
+        <ul class="nav-links">
+            <li><a href="#" class="active"><i class="fas fa-home"></i> <span>Dashboard</span></a></li>
+            <li><a href="#"><i class="fas fa-chart-bar"></i> <span>Markets</span></a></li>
+            <li><a href="#"><i class="fas fa-exchange-alt"></i> <span>Trade</span></a></li>
+            <li><a href="#"><i class="fas fa-wallet"></i> <span>Wallet</span></a></li>
+            <li><a href="#"><i class="fas fa-coins"></i> <span>Earn</span></a></li>
+            <li><a href="#"><i class="fas fa-history"></i> <span>History</span></a></li>
+            <li><a href="#"><i class="fas fa-cog"></i> <span>Settings</span></a></li>
+        </ul>
+        
+        <div class="balance-card">
+            <h3>TOTAL BALANCE</h3>
+            <div class="balance-amount">$12,458.75</div>
+            <div class="balance-actions">
+                <button class="btn btn-primary" style="font-size: 12px; padding: 8px 10px;"><i class="fas fa-plus"></i> Deposit</button>
+                <button class="btn btn-outline" style="font-size: 12px; padding: 8px 10px;"><i class="fas fa-arrow-right"></i> Withdraw</button>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <!-- Header -->
+        <header>
+            <div class="header-content">
+                <div class="search-bar">
+                    <i class="fas fa-search"></i>
+                    <input type="text" placeholder="Search trading pairs...">
+                </div>
+                
+                <div class="header-actions">
+                    <a href="#" class="btn-outline"><i class="fas fa-bell"></i></a>
+                    <a href="#" class="btn-outline"><i class="fas fa-question-circle"></i></a>
+                    <div class="user-menu" id="user-menu">
+                        <div class="user-avatar">JD</div>
+                        <span>John Doe</span>
+                        <i class="fas fa-chevron-down"></i>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Dashboard -->
+        <div class="dashboard">
+            <!-- Price Chart -->
+            <div class="card price-chart-container">
+                <div class="card-header">
+                    <div class="card-title">BTC/USDT Chart</div>
+                    <div class="card-actions">
+                        <button>1H</button>
+                        <button>1D</button>
+                        <button>1W</button>
+                        <button>1M</button>
+                    </div>
+                </div>
+                <canvas id="priceChart"></canvas>
+            </div>
+            
+            <!-- Trading Pairs -->
+            <div class="card trading-pairs">
+                <div class="card-header">
+                    <div class="card-title">Markets</div>
+                    <div class="card-actions">
+                        <button><i class="fas fa-star"></i></button>
+                    </div>
+                </div>
+                <div class="pair">
+                    <div class="pair-icon">
+                        <i class="fab fa-bitcoin"></i>
+                    </div>
+                    <div class="pair-info">
+                        <div class="pair-name">BTC/USDT</div>
+                        <div class="pair-fullname">Bitcoin</div>
+                    </div>
+                    <div class="pair-price">
+                        <div class="price-value">$61,382.45</div>
+                        <div class="price-change positive">+2.35%</div>
+                    </div>
+                </div>
+                <div class="pair">
+                    <div class="pair-icon" style="background: linear-gradient(135deg, #627eea, #a6b0c3);">
+                        <i class="fab fa-ethereum"></i>
+                    </div>
+                    <div class="pair-info">
+                        <div class="pair-name">ETH/USDT</div>
+                        <div class="pair-fullname">Ethereum</div>
+                    </div>
+                    <div class="pair-price">
+                        <div class="price-value">$3,405.67</div>
+                        <div class="price-change positive">+1.82%</div>
+                    </div>
+                </div>
+                <div class="pair">
+                    <div class="pair-icon" style="background: linear-gradient(135
